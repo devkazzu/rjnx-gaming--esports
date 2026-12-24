@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "name": "RJNX GAMING ESPORTS",
+    "slug": "rjnx-gaming-esports",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "rjnxesports",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#04050a"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.rjnxgamingesports.app",
+      "infoPlist": { "NSPhotoLibraryUsageDescription": "Attach match result screenshots as evidence." }
+    },
+    "android": {
+      "package": "com.rjnxgamingesports.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#04050a"
+      },
+      "splash": {
+        "image": "./assets/splash.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#04050a"
+      },
+      "permissions": ["android.permission.VIBRATE", "android.permission.POST_NOTIFICATIONS", "android.permission.READ_MEDIA_IMAGES"],
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "rjnxgamingesports.com", "pathPrefix": "/tournaments" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        },
+        {
+          "action": "VIEW",
+          "data": [{ "scheme": "rjnxesports", "host": "tournament" }, { "scheme": "rjnxesports", "host": "match" }, { "scheme": "rjnxesports", "host": "team" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#9b55ff",
+          "defaultChannel": "rjnx-default",
+          "sounds": []
+        }
+      ],
+      [
+        "expo-image-picker",
+        { "photosPermission": "RJNX GAMING ESPORTS needs photo access so you can attach scoreboard screenshots to match results." }
+      ]
+    ],
+    "experiments": { "typedRoutes": true },
+    "extra": {
+      "eas": { "projectId": "00000000-0000-0000-0000-000000000000" },
+      "apiUrl": "https://api.rjnxgamingesports.com/api"
+    }
+  }
+}

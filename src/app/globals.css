@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+ * RJNX GAMING ESPORTS — design tokens
+ * Midnight black + deep purple surfaces, neon violet highlights, magenta
+ * accent lighting, subtle glassmorphism. Saira Condensed / Barlow typography.
+ * Legacy token names are kept (rjnx-red etc.) so the whole existing component
+ * library re-skins without churn; new semantic tokens are added alongside.
+ * ------------------------------------------------------------------------- */
+@theme {
+  /* surfaces */
+  --color-rjnx-void: #0a0714;
+  --color-rjnx-black: #0a0714;
+  --color-rjnx-charcoal: #120b20;
+  --color-rjnx-panel: #1a0f2e;
+  --color-rjnx-panel-2: #2a1648;
+  --color-rjnx-line: #33204f;
+  --color-rjnx-line-2: #452c6d;
+
+  /* brand accents */
+  --color-rjnx-red: #9b55ff;
+  --color-rjnx-red-deep: #6c2bd9;
+  --color-rjnx-neon: #ff79c6;
+  --color-rjnx-mint: #47d7ac;
+  --color-rjnx-gold: #ffc94a;
+  --color-rjnx-muted: #a99bb8;
+  --color-rjnx-white: #ffffff;
+
+  /* explicit semantic palette */
+  --color-rjnx-bg: #0a0714;
+  --color-rjnx-bg-2: #120b20;
+  --color-rjnx-surface: #1a0f2e;
+  --color-rjnx-card: #2a1648;
+  --color-rjnx-purple: #9b55ff;
+  --color-rjnx-purple-deep: #6c2bd9;
+  --color-rjnx-pink: #ff79c6;
+  --color-rjnx-success: #47d7ac;
+  --color-rjnx-danger: #ff4d6d;
+
+  --font-display: "Saira Condensed", "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Barlow", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --animate-glow: glow 3.6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+  --animate-sheen: sheen 6s linear infinite;
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes shimmer {
+  0% { background-position: -420px 0; }
+  100% { background-position: 420px 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(155, 85, 255, 0.55); }
+  70% { box-shadow: 0 0 0 14px rgba(155, 85, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(155, 85, 255, 0); }
+}
+@keyframes sheen {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+:root { color-scheme: dark; }
+
+html, body {
+  background-color: var(--color-rjnx-bg);
+  color: var(--color-rjnx-white);
+  font-family: var(--font-body);
+  min-height: 100%;
+}
+
+body {
+  background-image:
+    radial-gradient(1200px 620px at 10% -10%, rgba(155, 85, 255, 0.22), transparent 62%),
+    radial-gradient(900px 520px at 95% 2%, rgba(255, 121, 198, 0.14), transparent 60%),
+    radial-gradient(700px 500px at 50% 105%, rgba(108, 43, 217, 0.16), transparent 65%),
+    linear-gradient(180deg, #0a0714 0%, #080511 45%, #0a0714 100%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  font-stretch: condensed;
+}
+
+::selection { background: rgba(155, 85, 255, 0.4); color: #fff; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0a0714; }
+::-webkit-scrollbar-thumb { background: #33204f; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #9b55ff; }
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); font-stretch: condensed; }
+  .font-body { font-family: var(--font-body); }
+  .font-mono { font-family: var(--font-mono); }
+
+  .glass {
+    background: linear-gradient(158deg, rgba(42, 22, 72, 0.72), rgba(18, 11, 32, 0.86));
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(155, 85, 255, 0.16);
+  }
+  .glass-strong {
+    background: linear-gradient(158deg, rgba(56, 30, 96, 0.94), rgba(14, 9, 26, 0.96));
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(155, 85, 255, 0.3);
+  }
+  .clip-corner {
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  }
+  .text-gradient-red,
+  .text-gradient-brand {
+    background: linear-gradient(94deg, #ffffff 0%, #c9a2ff 38%, #9b55ff 68%, #ff79c6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(155, 85, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(155, 85, 255, 0.06) 1px, transparent 1px);
+    background-size: 46px 46px;
+  }
+  .glow-border {
+    box-shadow: 0 0 0 1px rgba(155, 85, 255, 0.25), 0 22px 60px -34px rgba(155, 85, 255, 0.9);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #1a0f2e 25%, #2a1648 37%, #1a0f2e 63%);
+    background-size: 420px 100%;
+    animation: var(--animate-shimmer);
+  }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .no-tap-highlight { -webkit-tap-highlight-color: transparent; }
+  .anime-sheen {
+    background: linear-gradient(115deg, rgba(155,85,255,0.18), rgba(255,121,198,0.14), rgba(71,215,172,0.10), rgba(155,85,255,0.18));
+    background-size: 300% 300%;
+    animation: var(--animate-sheen);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
