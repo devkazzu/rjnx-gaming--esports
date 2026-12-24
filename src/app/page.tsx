@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { profiles, teamMembers, teams, tournaments } from "@/db/schema";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
@@ -81,7 +81,7 @@ export default async function HomePage() {
     ? await db
         .select({ teamId: teamMembers.teamId, n: sql<number>`COUNT(*)::int` })
         .from(teamMembers)
-        .where(and(eq(teamMembers.status, "active"), sql`${teamMembers.teamId} = ANY(${featuredTeams.map((f) => f.team.id)})`))
+        .where(and(eq(teamMembers.status, "active"), inArray(teamMembers.teamId, featuredTeams.map((f) => f.team.id))))
         .groupBy(teamMembers.teamId)
     : [];
   const teamCountMap = new Map(teamMemberCounts.map((c) => [c.teamId, Number(c.n)]));

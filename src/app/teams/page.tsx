@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { games, profiles, teamMembers, teams } from "@/db/schema";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
@@ -36,7 +36,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
 
   const gamesList = await db.select({ id: games.id, slug: games.slug, name: games.name, shortName: games.shortName }).from(games).where(eq(games.isActive, true)).orderBy(games.sortOrder);
   const memberCounts = rows.length
-    ? await db.select({ teamId: teamMembers.teamId, n: sql<number>`COUNT(*)::int` }).from(teamMembers).where(and(eq(teamMembers.status, "active"), sql`${teamMembers.teamId} = ANY(${rows.map((r) => r.team.id)})`)).groupBy(teamMembers.teamId)
+    ? await db.select({ teamId: teamMembers.teamId, n: sql<number>`COUNT(*)::int` }).from(teamMembers).where(and(eq(teamMembers.status, "active"), inArray(teamMembers.teamId, rows.map((r) => r.team.id)))).groupBy(teamMembers.teamId)
     : [];
   const countMap = new Map(memberCounts.map((m) => [m.teamId, Number(m.n)]));
 

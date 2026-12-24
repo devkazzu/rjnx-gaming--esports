@@ -68,7 +68,7 @@ export const GET = safePlain(async (req) => {
     ? await db
         .select({ teamId: teamMembers.teamId, n: sql<number>`COUNT(*)::int` })
         .from(teamMembers)
-        .where(and(sql`${teamMembers.teamId} = ANY(${ids})`, eq(teamMembers.status, "active")))
+        .where(and(inArray(teamMembers.teamId, ids), eq(teamMembers.status, "active")))
         .groupBy(teamMembers.teamId)
     : [];
   const memberMap = new Map(memberCounts.map((m) => [m.teamId, m.n]));
@@ -78,7 +78,7 @@ export const GET = safePlain(async (req) => {
     const mine = await db
       .select({ teamId: teamMembers.teamId })
       .from(teamMembers)
-      .where(and(sql`${teamMembers.teamId} = ANY(${ids})`, eq(teamMembers.userId, actor.id), eq(teamMembers.status, "active")));
+      .where(and(inArray(teamMembers.teamId, ids), eq(teamMembers.userId, actor.id), eq(teamMembers.status, "active")));
     myTeamIds = new Set(mine.map((m) => m.teamId));
   }
 
