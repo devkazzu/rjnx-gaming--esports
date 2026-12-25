@@ -20,6 +20,9 @@ const ORDERED_TABLES = [
 async function main() {
   await runMigrations();
   if (process.env.SEED_FORCE === "1") {
+    if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production") {
+      throw new Error("SEED_FORCE=1 truncates every table and is refused in production");
+    }
     console.log("[rjnx:seed] SEED_FORCE=1 — truncating seeded tables");
     for (const table of ORDERED_TABLES) {
       try {

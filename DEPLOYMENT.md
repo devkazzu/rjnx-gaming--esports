@@ -22,9 +22,30 @@ Copy `.env.example` and fill in per environment. Server-only values must never b
 | `SMTP_HOST/PORT/USER/PASSWORD` | optional | SMTP transport (documented in `src/lib/mailer.ts`) |
 | `EXPO_PUSH_ENABLED`, `EXPO_PUSH_ACCESS_TOKEN`, `EXPO_ANDROID_SENDER_ID` | for push | Android notifications |
 | `EVIDENCE_STORAGE_BACKEND`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `S3_BUCKET` | optional | Object storage mirroring |
-| `SEED_ADMIN_EMAIL/PASSWORD`, `SEED_MANAGER_*`, `SEED_PLAYER_*`, `SEED_DEMO_MODE` | yes (rotate!) | Baseline accounts |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | for a fresh DB | Initial super admin (created only when `users` is empty) |
+| `SEED_MANAGER_*`, `SEED_PLAYER_*` | preview demo only | Demo accounts |
+| `SEED_DEMO_MODE` | no | Demo data + `/login` sandbox panel. Forced off in Production |
 
-`SEED_DEMO_MODE=true` shows sandbox credentials on `/login`; set it to `false` in production.
+### Seed safety rules
+
+* Production builds (`NODE_ENV=production`) have **no fallback passwords**. A seed password that
+  is missing, shorter than 12 characters or equal to a public dev default is rejected and that
+  seeding step is skipped with a warning (the value itself is never logged).
+* Demo seeding is **always disabled on Vercel Production** (`VERCEL_ENV=production`), whatever
+  `SEED_DEMO_MODE` says. Vercel Preview may opt in with `SEED_DEMO_MODE=true` against a separate DB.
+* With demo mode off, an empty database receives only roles, permissions, settings and the single
+  super admin from `SEED_ADMIN_*`. Seeding never runs against a populated database, so setting or
+  changing `SEED_*` vars **does not change existing accounts**. Rotate existing passwords in-app.
+* `scripts/seed.ts` refuses `SEED_FORCE=1` in production.
+
+### Configuring SEED_* in Vercel
+
+1. Generate a strong value locally: `openssl rand -base64 24`. Store it in your password manager.
+2. Vercel → Project → Settings → Environment Variables → **Add New**.
+3. Add `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (mark it **Sensitive**), scope **Production**.
+   Repeat with different values for **Preview** if Preview uses its own database.
+4. Optionally add `SEED_DEMO_MODE=false` for Production (it is enforced in code anyway).
+5. Redeploy so the new values are picked up.
 
 ## 2 · Database (Supabase)
 

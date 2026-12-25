@@ -3,9 +3,9 @@
  * POST /api/teams — create a team (authenticated players; captain = creator)
  */
 import { z } from "zod";
-import { and, desc, eq, ilike, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { games, profiles, teamInvitations, teamMembers, teams } from "@/db/schema";
+import { games, profiles, teamMembers, teams } from "@/db/schema";
 import { conflict, enforceRateLimit, forbidden, ok, readBody, readQuery } from "@/lib/http";
 import { safePlain } from "@/lib/handler";
 import { audit } from "@/lib/audit";
@@ -131,5 +131,3 @@ export const POST = safePlain(async (req) => {
 
   return ok(team, { status: 201 });
 });
-
-export { teamInvitations };
