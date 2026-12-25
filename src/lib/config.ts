@@ -14,9 +14,48 @@ function num(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+const isProductionBuild = process.env.NODE_ENV === "production";
+
+/**
+ * Development-only seed credentials. They are public (committed to the repo),
+ * so they are never used when NODE_ENV=production and are rejected there even
+ * if someone copies them into SEED_* variables.
+ */
+const DEV_SEED_PASSWORDS = {
+  admin: "RJNX!Command2026",
+  manager: "RJNX!Manager2026",
+  player: "RJNX!Player2026",
+} as const;
+
+export const MIN_SEED_PASSWORD_LENGTH = 12;
+
+function seedPassword(value: string | undefined, devFallback: string): string {
+  if (value) return value;
+  return isProductionBuild ? "" : devFallback;
+}
+
+/** Returns a reason the password is unsafe for seeding, or null when it is acceptable. */
+export function seedPasswordProblem(password: string): string | null {
+  if (!password) return "is not set";
+  if (!isProductionBuild) return null;
+  if (password.length < MIN_SEED_PASSWORD_LENGTH) return `must be at least ${MIN_SEED_PASSWORD_LENGTH} characters`;
+  if ((Object.values(DEV_SEED_PASSWORDS) as string[]).includes(password)) return "matches a public development default";
+  return null;
+}
+
+/**
+ * Demo data (sample players, teams, tournaments, tickets, ledger) and the
+ * sandbox credential panel on /login. Always off for production deployments;
+ * a Vercel Preview build may opt in with SEED_DEMO_MODE=true. Local dev defaults on.
+ */
+function resolveDemoMode(): boolean {
+  if (!isProductionBuild) return bool(process.env.SEED_DEMO_MODE, true);
+  return process.env.VERCEL_ENV === "preview" && bool(process.env.SEED_DEMO_MODE, false);
+}
+
 export const config = {
   env: process.env.NODE_ENV ?? "development",
-  isProduction: process.env.NODE_ENV === "production",
+  isProduction: isProductionBuild,
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   apiUrl: process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   apiBaseUrl: process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000",
@@ -66,12 +105,12 @@ export const config = {
   },
   seed: {
     adminEmail: process.env.SEED_ADMIN_EMAIL ?? "admin@rjnxgamingesports.com",
-    adminPassword: process.env.SEED_ADMIN_PASSWORD ?? "RJNX!Command2026",
+    adminPassword: seedPassword(process.env.SEED_ADMIN_PASSWORD, DEV_SEED_PASSWORDS.admin),
     managerEmail: process.env.SEED_MANAGER_EMAIL ?? "manager@rjnxgamingesports.com",
-    managerPassword: process.env.SEED_MANAGER_PASSWORD ?? "RJNX!Manager2026",
+    managerPassword: seedPassword(process.env.SEED_MANAGER_PASSWORD, DEV_SEED_PASSWORDS.manager),
     demoPlayerEmail: process.env.SEED_PLAYER_EMAIL ?? "player@rjnxgamingesports.com",
-    demoPlayerPassword: process.env.SEED_PLAYER_PASSWORD ?? "RJNX!Player2026",
-    demoMode: bool(process.env.SEED_DEMO_MODE, true),
+    demoPlayerPassword: seedPassword(process.env.SEED_PLAYER_PASSWORD, DEV_SEED_PASSWORDS.player),
+    demoMode: resolveDemoMode(),
   },
   mobile: {
     packageName: "com.rjnxgamingesports.app",

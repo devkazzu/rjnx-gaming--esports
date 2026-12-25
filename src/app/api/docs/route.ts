@@ -143,5 +143,3 @@ ${Object.entries(grouped)
 export async function HEAD() {
   return new NextResponse(null, { headers: { "Content-Type": "application/json" } });
 }
-
-export const apiCatalog = endpoints;

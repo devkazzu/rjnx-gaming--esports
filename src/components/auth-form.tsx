@@ -11,11 +11,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { api, ApiClientError } from "@/lib/client-api";
 import { Button, Card, Field, Input } from "./ui";
 import { IconAlert, IconCheck, IconEye, IconEyeOff, IconLock, IconTrophy } from "./icons";
-import { passwordStrength } from "@/lib/crypto";
+import { passwordStrength } from "@/lib/password-policy";
 
 type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 
-export function AuthForm({ mode, demoCredentials }: { mode: Mode; demoCredentials?: { email: string; password: string } | null }) {
+export function AuthForm({ mode, demoCredentials }: { mode: Mode; demoCredentials?: { email: string; password: string; playerEmail: string; playerPassword: string } | null }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next") ?? "";
@@ -207,7 +207,7 @@ export function AuthForm({ mode, demoCredentials }: { mode: Mode; demoCredential
                     <p className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-rjnx-gold">Sandbox accounts</p>
                     <ul className="mt-2 space-y-1 font-mono text-[11px] text-rjnx-muted">
                       <li>Super admin: {demoCredentials.email} / {demoCredentials.password}</li>
-                      <li>Player: player@rjnxgamingesports.com / RJNX!Player2026</li>
+                      <li>Player: {demoCredentials.playerEmail} / {demoCredentials.playerPassword}</li>
                     </ul>
                     <button
                       type="button"
@@ -216,7 +216,7 @@ export function AuthForm({ mode, demoCredentials }: { mode: Mode; demoCredential
                     >
                       Fill super admin credentials
                     </button>
-                    <p className="mt-2 text-[10px] text-rjnx-muted/70">Shown only while SEED_DEMO_MODE=true. Rotate before production.</p>
+                    <p className="mt-2 text-[10px] text-rjnx-muted/70">Development and opt-in preview builds only. Never shown in production.</p>
                   </div>
                 ) : null}
               </>

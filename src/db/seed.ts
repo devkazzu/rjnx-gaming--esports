@@ -10,7 +10,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as t from "./schema";
 import { hashPassword } from "@/lib/crypto";
-import { config } from "@/lib/config";
+import { config, seedPasswordProblem } from "@/lib/config";
 import { PERMISSION_SEEDS, ROLE_SEEDS } from "@/lib/rbac";
 import { ACHIEVEMENT_SEEDS, evaluateAchievements, recalcAll } from "@/lib/stats";
 import { hashPassword as hashPwd } from "@/lib/crypto";
@@ -31,16 +31,83 @@ export async function ensureSeed(): Promise<{ seeded: boolean }> {
     // existing database picks up new staff roles without a destructive reseed.
     await ensureRolesAndPermissions();
     const fresh = await isEmpty();
+    let seeded = false;
     if (fresh) {
-      await seed();
+      seeded = config.seed.demoMode ? await seedDemoIfConfigured() : await seedInitialAdminIfConfigured();
     }
     await ensureBaselineSettings();
-    await ensureOperationalDemoData();
-    return { seeded: fresh };
+    if (config.seed.demoMode) await ensureOperationalDemoData();
+    return { seeded };
   } catch (error) {
     console.error("[rjnx:seed] failed", error);
     return { seeded: false };
   }
+}
+
+function credentialProblems(entries: Array<[name: string, password: string]>): string[] {
+  return entries.flatMap(([name, password]) => {
+    const problem = seedPasswordProblem(password);
+    return problem ? [`${name} ${problem}`] : [];
+  });
+}
+
+/** Full demo dataset; requires every demo credential to pass validation. */
+async function seedDemoIfConfigured(): Promise<boolean> {
+  const problems = credentialProblems([
+    ["SEED_ADMIN_PASSWORD", config.seed.adminPassword],
+    ["SEED_MANAGER_PASSWORD", config.seed.managerPassword],
+    ["SEED_PLAYER_PASSWORD", config.seed.demoPlayerPassword],
+  ]);
+  if (problems.length) {
+    console.warn(`[rjnx:seed] demo seed skipped: ${problems.join("; ")}`);
+    return false;
+  }
+  await seed();
+  return true;
+}
+
+/**
+ * Production bootstrap for an empty database: creates only the super admin
+ * account from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD. No sample data.
+ */
+async function seedInitialAdminIfConfigured(): Promise<boolean> {
+  const problems = credentialProblems([["SEED_ADMIN_PASSWORD", config.seed.adminPassword]]);
+  if (!process.env.SEED_ADMIN_EMAIL && config.isProduction) problems.push("SEED_ADMIN_EMAIL is not set");
+  if (problems.length) {
+    console.warn(`[rjnx:seed] initial admin not created: ${problems.join("; ")}`);
+    return false;
+  }
+
+  const [role] = await db.select({ id: t.roles.id }).from(t.roles).where(sql`${t.roles.key} = 'super_admin'`).limit(1);
+  if (!role) {
+    console.warn("[rjnx:seed] initial admin not created: super_admin role missing");
+    return false;
+  }
+
+  const [user] = await db
+    .insert(t.users)
+    .values({
+      email: config.seed.adminEmail.toLowerCase(),
+      passwordHash: await hashPassword(config.seed.adminPassword),
+      status: "active",
+      emailVerifiedAt: new Date(),
+    })
+    .onConflictDoNothing()
+    .returning({ id: t.users.id });
+  if (!user) return false;
+
+  await db.insert(t.profiles).values({
+    userId: user.id,
+    playerId: "RJNX-100001",
+    username: "RJNX_Command",
+    displayName: "RJNX Command",
+    isPublic: true,
+    bio: "RJNX GAMING ESPORTS staff account.",
+    referralCode: "RJNXRJNX_C",
+  });
+  await db.insert(t.userRoles).values({ userId: user.id, roleId: role.id, grantedBy: null }).onConflictDoNothing();
+  console.log("[rjnx:seed] initial super admin account created");
+  return true;
 }
 
 /**
